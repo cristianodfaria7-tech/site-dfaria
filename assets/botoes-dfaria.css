@@ -1,0 +1,222 @@
+/* Design System de Botões D'Faria Gastronomia
+   Referência: bloco final de /galeria (.animated-button e .animated-button.secondary) */
+:root {
+  --df-btn-gold: #cfa853;
+  --df-btn-gold-bright: #D4AF37;
+  --df-btn-gold-light: #f5df9e;
+  --df-btn-ink: #061208;
+  --df-btn-dark-bg: rgba(14, 38, 20, 0.45);
+  --df-btn-cream: #fcfaf5;
+  --df-btn-cream-border: rgba(252, 250, 245, 0.35);
+  --df-btn-shadow-hover: 0 10px 28px -12px #cfa853;
+  --df-btn-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --df-btn-radius: 100px;
+}
+
+/* Base comum */
+.btn-dfaria-primario .arr-1,
+.btn-dfaria-primario .arr-2,
+.btn-dfaria-primario .circle,
+.btn-dfaria-secundario .arr-1,
+.btn-dfaria-secundario .arr-2,
+.btn-dfaria-secundario .circle {
+  display: none !important;
+}
+
+.btn-dfaria-primario,
+.btn-dfaria-secundario {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.75rem 2rem;
+  border-radius: var(--df-btn-radius);
+  border: 2px solid transparent;
+  font-family: Outfit, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.35s var(--df-btn-ease),
+              color 0.35s var(--df-btn-ease),
+              border-color 0.35s var(--df-btn-ease),
+              box-shadow 0.35s var(--df-btn-ease),
+              transform 0.35s var(--df-btn-ease);
+}
+
+/* Primário: fundo dourado, seta à esquerda, brilho dourado */
+.btn-dfaria-primario {
+  background-color: var(--df-btn-gold-bright);
+  color: var(--df-btn-ink) !important;
+  border-color: var(--df-btn-gold-bright);
+  box-shadow: 0 4px 18px -6px rgba(212, 175, 55, 0.55);
+}
+
+.btn-dfaria-primario::before {
+  content: "←";
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.35s var(--df-btn-ease);
+}
+
+.btn-dfaria-primario:hover {
+  background-color: #e3c14c;
+  border-color: #e3c14c;
+  color: var(--df-btn-ink) !important;
+  box-shadow: 0 10px 28px -8px rgba(212, 175, 55, 0.75);
+  transform: translateY(-2px);
+}
+
+.btn-dfaria-primario:hover::before {
+  transform: translateX(-3px);
+}
+
+/* Secundário: contorno, fundo transparente, seta à direita */
+.btn-dfaria-secundario {
+  background-color: var(--df-btn-dark-bg);
+  color: var(--df-btn-cream) !important;
+  border-color: var(--df-btn-gold);
+  box-shadow: 0 0 0 1px rgba(207, 168, 83, 0.35);
+}
+
+.btn-dfaria-secundario::after {
+  content: "→";
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.35s var(--df-btn-ease);
+}
+
+.btn-dfaria-secundario:hover {
+  background-color: rgba(207, 168, 83, 0.16);
+  border-color: var(--df-btn-gold-bright);
+  color: #ffffff !important;
+  box-shadow: var(--df-btn-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.btn-dfaria-secundario:hover::after {
+  transform: translateX(3px);
+}
+
+/* Em seções claras (bg-ivory / bg-sand), secundário mantém contraste WCAG AA */
+.bg-ivory .btn-dfaria-secundario,
+.bg-sand .btn-dfaria-secundario {
+  background-color: #0e2614;
+  color: var(--df-btn-gold-light) !important;
+  border-color: var(--df-btn-gold);
+}
+
+.bg-ivory .btn-dfaria-secundario:hover,
+.bg-sand .btn-dfaria-secundario:hover {
+  background-color: #173023;
+  color: #ffffff !important;
+}
+
+/* Variante compacta (cabeçalho e espaços apertados) */
+.btn-dfaria--pequeno {
+  min-height: 40px;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 767px) {
+  .btn-dfaria-primario,
+  .btn-dfaria-secundario,
+  .btn-dfaria--pequeno {
+    min-height: 44px;
+  }
+}
+
+/* Foco acessível, clique, desabilitado e carregando */
+.btn-dfaria-primario:focus-visible,
+.btn-dfaria-secundario:focus-visible {
+  outline: 2px solid var(--df-btn-gold-bright);
+  outline-offset: 3px;
+}
+
+.btn-dfaria-primario:active,
+.btn-dfaria-secundario:active {
+  transform: scale(0.96);
+}
+
+.btn-dfaria-primario:disabled,
+.btn-dfaria-secundario:disabled,
+.btn-dfaria-primario[aria-disabled="true"],
+.btn-dfaria-secundario[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+
+.btn-dfaria-primario.is-loading,
+.btn-dfaria-secundario.is-loading {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.btn-dfaria-primario.is-loading::before,
+.btn-dfaria-secundario.is-loading::after {
+  content: "";
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: df-btn-spin 0.7s linear infinite;
+}
+
+@keyframes df-btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Botão flutuante do WhatsApp: redondo, com mesma animação e brilho dourado */
+#btn-whatsapp-flutuante.whatsapp-floating-direct {
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid rgba(212, 175, 55, 0.75);
+  box-shadow: 0 8px 24px -6px rgba(212, 175, 55, 0.55);
+  transition: transform 0.35s var(--df-btn-ease), box-shadow 0.35s var(--df-btn-ease), background-color 0.35s var(--df-btn-ease);
+}
+
+#btn-whatsapp-flutuante.whatsapp-floating-direct:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 12px 30px -6px rgba(212, 175, 55, 0.8);
+}
+
+#btn-whatsapp-flutuante.whatsapp-floating-direct:active {
+  transform: scale(0.96);
+}
+
+#btn-whatsapp-flutuante.whatsapp-floating-direct:focus-visible {
+  outline: 2px solid var(--df-btn-gold-bright);
+  outline-offset: 3px;
+}
+
+/* Redução de movimento */
+@media (prefers-reduced-motion: reduce) {
+  .btn-dfaria-primario,
+  .btn-dfaria-secundario,
+  .btn-dfaria-primario::before,
+  .btn-dfaria-secundario::after,
+  #btn-whatsapp-flutuante.whatsapp-floating-direct {
+    transition: none !important;
+    animation: none !important;
+  }
+  .btn-dfaria-primario:hover,
+  .btn-dfaria-secundario:hover,
+  .btn-dfaria-primario:active,
+  .btn-dfaria-secundario:active,
+  #btn-whatsapp-flutuante.whatsapp-floating-direct:hover {
+    transform: none !important;
+  }
+}

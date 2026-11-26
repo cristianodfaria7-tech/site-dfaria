@@ -61,7 +61,7 @@ function blocoOrcamento(c, t) {
     `<button type="button" class="df-sim-btn" data-df-passo="1" aria-label="Mais convidados">+</button></div>` +
     `<div class="df-sim-resultado" aria-live="polite"><div><small>Por pessoa</small><strong data-df="pp">${R(r0.porPessoa)}</strong></div>` +
     `<div><small>Total do evento</small><strong data-df="total">${R(r0.total)}</strong></div><p class="df-sim-aviso" data-df="aviso" hidden></p></div>` +
-    `<a class="df-sim-zap" data-df="zap" target="_blank" rel="noopener" href="https://wa.me/${ZAP}?text=${encodeURIComponent(msg(inicial, r0))}">Quero este orçamento pelo WhatsApp</a>` +
+    `<a class="df-sim-zap btn-dfaria-primario" data-df="zap" data-orcamento="cardapio:${c.slug}:simulador" target="_blank" rel="noopener" href="https://wa.me/${ZAP}?text=${encodeURIComponent(msg(inicial, r0))}">Quero este orçamento pelo WhatsApp</a>` +
     `<div class="df-sim-incluso"><h3>Evento completo, tudo incluso</h3><ul>${INCLUSO.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` +
     `<details class="df-sim-tabela"><summary>Ver valores por número de convidados</summary><table><thead><tr><th>Convidados</th><th>Por pessoa</th><th>Total</th></tr></thead><tbody>${linhas}` +
     `<tr><td>Mais de ${cfg.maximoNoSite}</td><td colspan="2">Consulte-nos: o valor por pessoa fica ainda menor</td></tr></tbody></table></details>` +
@@ -145,7 +145,7 @@ function pagina({ title, description, url, foto, schemas, main, simulador }) {
     schemas.map(ld).join('') +
     '</head>' + molde('topo.html') + main + '</main>' + molde('rodape.html') +
     (simulador ? SIM_CSS + SIM_JS : '') +
-    `<!--/$--><script src="/assets/${js[0]}" defer></script></body></html>`;
+    `<!--/$--><script src="/assets/orcamento-dfaria.js?v=1" defer></script><script src="/assets/${js[0]}" defer></script></body></html>`;
 }
 
 function paginaCardapio(c) {

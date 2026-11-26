@@ -1,0 +1,239 @@
+/* Modal Único de Orçamento D'Faria — Verde-escuro/Preto e Dourado (#D4AF37) */
+.df-orc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(6, 14, 9, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.df-orc-overlay.is-open {
+  opacity: 1;
+}
+
+.df-orc-modal {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90svh;
+  overflow-y: auto;
+  border-radius: 1rem;
+  background: #0c1b12;
+  color: #fcfaf5;
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 55, 0.15);
+  padding: 1.75rem 1.75rem 1.5rem;
+  font-family: Outfit, sans-serif;
+  transform: translateY(16px);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.df-orc-overlay.is-open .df-orc-modal {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* No celular: bottom sheet ocupando de baixo para cima */
+@media (max-width: 639px) {
+  .df-orc-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .df-orc-modal {
+    max-width: 100%;
+    max-height: 92svh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    border-bottom: 0;
+    padding: 1.5rem 1.15rem 1.5rem;
+    transform: translateY(100%);
+  }
+  .df-orc-overlay.is-open .df-orc-modal {
+    transform: translateY(0);
+  }
+}
+
+.df-orc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.df-orc-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #D4AF37;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.df-orc-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #fcfaf5;
+}
+
+.df-orc-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: rgba(252, 250, 245, 0.78);
+}
+
+.df-orc-close {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+  color: #D4AF37;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.df-orc-close:hover {
+  background: #D4AF37;
+  color: #061208;
+}
+
+.df-orc-close:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+
+.df-orc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 639px) {
+  .df-orc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.df-orc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.df-orc-field--wide {
+  grid-column: 1 / -1;
+}
+
+.df-orc-field label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #f5df9e;
+}
+
+.df-orc-field input,
+.df-orc-field select,
+.df-orc-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: #07120b;
+  color: #fcfaf5;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.df-orc-field input::placeholder,
+.df-orc-field textarea::placeholder {
+  color: rgba(252, 250, 245, 0.45);
+}
+
+.df-orc-field input:focus,
+.df-orc-field select:focus,
+.df-orc-field textarea:focus {
+  outline: none;
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28);
+}
+
+.df-orc-field.has-error input,
+.df-orc-field.has-error select,
+.df-orc-field.has-error textarea {
+  border-color: #f87171;
+}
+
+.df-orc-err {
+  font-size: 0.78rem;
+  color: #fca5a5;
+  min-height: 1em;
+}
+
+.df-orc-actions {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.df-orc-privacy {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(252, 250, 245, 0.7);
+}
+
+/* Tela de sucesso pós-envio */
+.df-orc-sent {
+  padding: 0.5rem 0 0.25rem;
+}
+
+.df-orc-sent-box {
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(7, 18, 11, 0.8);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(252, 250, 245, 0.88);
+  white-space: pre-line;
+}
+
+.df-orc-sent-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.df-orc-sent-btns > * {
+  flex: 1 1 220px;
+}
+
+@media (max-width: 767px) {
+  .df-orc-web-only {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-orc-overlay,
+  .df-orc-modal {
+    transition: none !important;
+  }
+}
