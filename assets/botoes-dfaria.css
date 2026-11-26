@@ -53,13 +53,20 @@ button.btn-dfaria-secundario,
   color: inherit;
 }
 
+.btn-dfaria-primario:hover,
+.btn-dfaria-primario:hover *,
+.btn-dfaria-secundario:hover,
+.btn-dfaria-secundario:hover * {
+  color: var(--df-btn-ink) !important;
+}
+
 /* Oculta apenas o span .circle antigo para não duplicar com o ::before animado */
 .btn-dfaria-primario .circle,
 .btn-dfaria-secundario .circle {
   display: none !important;
 }
 
-/* Círculo expansivo central (preenchimento líquido no hover) */
+/* Círculo expansivo central (preenchimento líquido no hover, sempre atrás do texto) */
 .btn-dfaria-primario::before,
 .btn-dfaria-secundario::before {
   content: "" !important;
@@ -72,7 +79,7 @@ button.btn-dfaria-secundario,
   opacity: 0 !important;
   transform: translate(-50%, -50%) !important;
   pointer-events: none !important;
-  z-index: 0 !important;
+  z-index: -1 !important;
   transition: all 0.8s var(--df-btn-ease) !important;
 }
 
