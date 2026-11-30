@@ -1,4 +1,4 @@
-﻿/* D'Faria — script de TODAS as páginas (versão s33; o site não usa mais React).
+/* D'Faria — script de TODAS as páginas (versão s36; o site não usa mais React).
    Google Analytics (page_view e clique_whatsapp/clique_telefone), menu do celular,
    janela "Solicite seu orçamento" e formulário da página /orcamento (abrem o WhatsApp),
    ampliar foto (anterior/próxima, setas do teclado), filtros da galeria,
@@ -60,7 +60,7 @@
       nav.appendChild(b);
     });
     var q = document.createElement('button');
-    q.className = BTN_PRIMARIO; q.textContent = 'Solicitar orçamento';
+    q.className = 'btn-dfaria-primario btn-dfaria--pequeno'; q.setAttribute('data-orcamento', 'menu-mobile'); q.textContent = 'Solicitar orçamento';
     nav.appendChild(q);
     header.appendChild(nav);
     botaoMenu.setAttribute('aria-expanded', 'true');
@@ -71,70 +71,7 @@
     if (document.getElementById('menu-mobile')) fecharMenu(); else abrirMenu();
   });
 
-  /* ---------- janela de orçamento ---------- */
-  var janela = null, quemAbriu = null;
-  var FORM =
-    '<form class="quote-form" novalidate=""><input autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden" name="website">' +
-    '<label class="quote-wide">Nome completo<input autocomplete="name" required="" minlength="2" maxlength="120" name="nome"></label>' +
-    '<label>WhatsApp<input autocomplete="tel" placeholder="(15) 99999-9999" maxlength="30" type="tel" name="whatsapp"></label>' +
-    '<label>E-mail<input autocomplete="email" maxlength="255" type="email" name="email"></label>' +
-    '<p class="quote-wide" style="margin: 0px; font-size: 0.85rem; opacity: 0.8;">Informe WhatsApp ou e-mail (pelo menos um).</p>' +
-    '<label>Data do evento<input required="" type="date" name="data_evento"></label>' +
-    '<label>Número de convidados<input min="1" max="999999" required="" type="number" name="convidados"></label>' +
-    '<label>Tipo de evento<input placeholder="Casamento, corporativo..." required="" maxlength="80" name="tipo_evento"></label>' +
-    '<label>Cidade e local do evento<input required="" minlength="2" maxlength="200" name="local"></label>' +
-    '<label class="quote-wide">Serviços de interesse<input placeholder="Buffet, churrasco, locação..." maxlength="200" name="servicos"></label>' +
-    '<label class="quote-wide">Mensagem adicional<textarea name="mensagem" rows="3" maxlength="2000"></textarea></label>' +
-    '<button class="' + BTN_PRIMARIO + ' quote-submit quote-wide" type="submit">Enviar pedido pelo WhatsApp</button></form>';
-
-  function focaveis() {
-    return Array.prototype.filter.call(
-      janela.dialogo.querySelectorAll('a[href], button, input:not([tabindex="-1"]), textarea, select'),
-      function (e) { return !e.disabled && e.offsetParent !== null; });
-  }
-  function teclas(ev) {
-    if (!janela) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); fecharJanela(); return; }
-    if (ev.key !== 'Tab') return;
-    var f = focaveis(); if (!f.length) return;
-    var i = f.indexOf(document.activeElement);
-    if (ev.shiftKey && (i <= 0)) { ev.preventDefault(); f[f.length - 1].focus(); }
-    else if (!ev.shiftKey && (i === -1 || i === f.length - 1)) { ev.preventDefault(); f[0].focus(); }
-  }
-  function abrirJanela(origem) {
-    if (janela) return;
-    quemAbriu = origem || document.activeElement;
-    var fundo = document.createElement('div');
-    fundo.className = 'df-dialog-overlay'; fundo.setAttribute('data-state', 'open');
-    var d = document.createElement('div');
-    d.setAttribute('role', 'dialog'); d.id = 'df-orcamento'; d.className = 'df-dialog-content';
-    d.setAttribute('data-state', 'open'); d.tabIndex = -1;
-    d.setAttribute('aria-labelledby', 'df-orcamento-titulo'); d.setAttribute('aria-describedby', 'df-orcamento-texto');
-    d.innerHTML = '<h2 id="df-orcamento-titulo">Solicite seu orçamento</h2><p id="df-orcamento-texto">Conte a data, o local e o número de convidados.</p>' +
-      '<button class="' + BTN + 'hover:bg-accent hover:text-accent-foreground h-9 w-9 df-dialog-close" aria-label="Fechar orçamento" type="button">' + ICONE_X + '</button>' + FORM;
-    document.body.appendChild(fundo); document.body.appendChild(d);
-    janela = { fundo: fundo, dialogo: d, overflow: document.body.style.overflow };
-    document.body.style.overflow = 'hidden';
-    fundo.addEventListener('click', fecharJanela);
-    d.querySelector('.df-dialog-close').addEventListener('click', fecharJanela);
-    d.querySelector('form').addEventListener('submit', enviar);
-    document.addEventListener('keydown', teclas, true);
-    var f = focaveis(); (f[0] || d).focus();
-  }
-  function fecharJanela() {
-    if (!janela) return;
-    janela.fundo.remove(); janela.dialogo.remove();
-    document.body.style.overflow = janela.overflow;
-    document.removeEventListener('keydown', teclas, true);
-    janela = null;
-    if (quemAbriu && quemAbriu.focus) quemAbriu.focus();
-  }
-  // qualquer botão de orçamento abre a janela (cabeçalho, menu do celular e chamadas da página)
-  document.addEventListener('click', function (ev) {
-    var b = ev.target instanceof Element && ev.target.closest('button');
-    if (!b || b.closest('.df-dialog-content') || b.classList.contains('site-menu-button')) return;
-    if (/orcamento|orçamento/i.test(b.textContent + ' ' + b.className)) abrirJanela(b);
-  });
+  /* janela de orcamento unificada em assets/orcamento-dfaria.js */
 
   /* ---------- formulário (mesmas regras e mensagens do site) ---------- */
   var EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
