@@ -169,17 +169,17 @@
       "sobretitulo": "Almoços e Jantares",
       "resumo": "Recepção com mesa de frios e salgados, seguida de almoço com carnes, massa e acompanhamentos.",
       "imagem": {
-        "alt": "Ilha de frios montada pela equipe do D’Faria em evento noturno",
-        "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Mesa de frios com queijos, embutidos e torradas para almoço clássico — D’Faria Gastronomia",
+        "src": "https://gcwxhawqvtqhpoohihjo.supabase.co/storage/v1/object/public/dfaria-cardapios/menu-1795369473879-xiogx.png",
+        "altura": 1536,
+        "largura": 1024
       },
       "cartao": {
         "imagem": {
-          "alt": "Ilha de frios montada pela equipe do D’Faria em evento noturno",
-          "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Mesa de frios com queijos, embutidos e torradas para almoço clássico — D’Faria Gastronomia",
+          "src": "https://gcwxhawqvtqhpoohihjo.supabase.co/storage/v1/object/public/dfaria-cardapios/menu-1795369473879-xiogx.png",
+          "altura": 1536,
+          "largura": 1024
         },
         "resumo": "Recepção com mesa de frios e salgados, seguida de almoço com carnes, massa e acompanhamentos.",
         "titulo": "Almoço Clássico com Mesa de Frios"
@@ -496,17 +496,17 @@
       "sobretitulo": "Almoços e Jantares",
       "resumo": "Carnes selecionadas preparadas na brasa, acompanhadas de entradas, frios nobres, saladas e farofas especiais.",
       "imagem": {
-        "alt": "Churrasco e carnes nobres preparados na brasa",
-        "src": "/__l5e/assets-v1/4f1f4baf-5e61-4d82-aa09-5d645503e757/parrilla-chef.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Cortes de carne na grelha do churrasco ao ar livre — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/f5d93025-a81f-42d2-813d-992e74717a34/cortes-carne-parrilla-dfaria.webp",
+        "altura": 1050,
+        "largura": 1400
       },
       "cartao": {
         "imagem": {
-          "alt": "Churrasco e carnes nobres preparados na brasa",
-          "src": "/__l5e/assets-v1/4f1f4baf-5e61-4d82-aa09-5d645503e757/parrilla-chef.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Cortes de carne na grelha do churrasco ao ar livre — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/f5d93025-a81f-42d2-813d-992e74717a34/cortes-carne-parrilla-dfaria.webp",
+          "altura": 1050,
+          "largura": 1400
         },
         "resumo": "Carnes selecionadas preparadas na brasa, acompanhadas de entradas, frios nobres, saladas e farofas especiais.",
         "titulo": "Almoço com Churrasco e Mesa de Frios"
@@ -984,17 +984,17 @@
       "sobretitulo": "Experiências Gastronômicas",
       "resumo": "Dinâmico, saboroso e leve: crepes salgados e doces montados ao gosto de cada convidado.",
       "imagem": {
-        "alt": "Crepes franceses preparados na hora",
-        "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Queijo com romã, damascos e nozes para acompanhar os crepes — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/9eb169c2-7742-4c55-b9b4-0165a5b85b9c/queijo-brie-frutas-nozes-roma.webp",
+        "altura": 1440,
+        "largura": 1080
       },
       "cartao": {
         "imagem": {
-          "alt": "Crepes franceses preparados na hora",
-          "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Queijo com romã, damascos e nozes para acompanhar os crepes — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/9eb169c2-7742-4c55-b9b4-0165a5b85b9c/queijo-brie-frutas-nozes-roma.webp",
+          "altura": 1440,
+          "largura": 1080
         },
         "resumo": "Dinâmico, saboroso e leve: crepes salgados e doces montados ao gosto de cada convidado.",
         "titulo": "Crepes Franceses"
@@ -1036,17 +1036,17 @@
       "sobretitulo": "Cafés e Brunches",
       "resumo": "Confraternização descontraída com pizzas gourmet servidas quentinhas continuamente.",
       "imagem": {
-        "alt": "Pizzas artesanais e brunch descontraído",
-        "src": "/__l5e/assets-v1/4f1f4baf-5e61-4d82-aa09-5d645503e757/parrilla-chef.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Mesa de brunch com pães, frios e finger foods no jardim — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/d9e32d7c-dd7e-46de-b79b-739f373ae6b5/ilha-frios-mesa-madeira-jardim.webp",
+        "altura": 1440,
+        "largura": 1080
       },
       "cartao": {
         "imagem": {
-          "alt": "Pizzas artesanais e brunch descontraído",
-          "src": "/__l5e/assets-v1/4f1f4baf-5e61-4d82-aa09-5d645503e757/parrilla-chef.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Mesa de brunch com pães, frios e finger foods no jardim — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/d9e32d7c-dd7e-46de-b79b-739f373ae6b5/ilha-frios-mesa-madeira-jardim.webp",
+          "altura": 1440,
+          "largura": 1080
         },
         "resumo": "Confraternização descontraída com pizzas gourmet servidas quentinhas continuamente.",
         "titulo": "Brunch com Pizza"
@@ -1087,17 +1087,17 @@
       "sobretitulo": "Cafés e Brunches",
       "resumo": "Mesa farta e acolhedora com os sabores autênticos do interior paulista para manhãs e tardes inesquecíveis.",
       "imagem": {
-        "alt": "Mesa de café colonial farta do D’Faria",
-        "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Estação de café com samovar montada ao ar livre para café colonial — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/be435124-accd-4c55-bf76-1d89a7d68b46/estacao-cafe-samovar-dfaria.webp",
+        "altura": 1050,
+        "largura": 1400
       },
       "cartao": {
         "imagem": {
-          "alt": "Mesa de café colonial farta do D’Faria",
-          "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Estação de café com samovar montada ao ar livre para café colonial — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/be435124-accd-4c55-bf76-1d89a7d68b46/estacao-cafe-samovar-dfaria.webp",
+          "altura": 1050,
+          "largura": 1400
         },
         "resumo": "Mesa farta e acolhedora com os sabores autênticos do interior paulista para manhãs e tardes inesquecíveis.",
         "titulo": "Café Colonial"
@@ -1146,17 +1146,17 @@
       "sobretitulo": "Cafés e Brunches",
       "resumo": "Prático, sofisticado e pontual: perfeito para reuniões de trabalho, lançamentos e recepções matinais.",
       "imagem": {
-        "alt": "Café da manhã corporativo com mini sanduíches finos",
-        "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Mini sanduíches quentes servidos aos convidados — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/fe85a412-f942-4c79-9dbc-0870324df1c5/canape-quente-coquetel-dfaria.webp",
+        "altura": 1280,
+        "largura": 960
       },
       "cartao": {
         "imagem": {
-          "alt": "Café da manhã corporativo com mini sanduíches finos",
-          "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Mini sanduíches quentes servidos aos convidados — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/fe85a412-f942-4c79-9dbc-0870324df1c5/canape-quente-coquetel-dfaria.webp",
+          "altura": 1280,
+          "largura": 960
         },
         "resumo": "Prático, sofisticado e pontual: perfeito para reuniões de trabalho, lançamentos e recepções matinais.",
         "titulo": "Café da Manhã com Mini Sanduíches"
@@ -1202,17 +1202,17 @@
       "sobretitulo": "Celebrações",
       "resumo": "Criado especialmente para festas de 15 anos: agrada tanto aos jovens quanto aos adultos.",
       "imagem": {
-        "alt": "Festa de debutante com ilha de frios e massas D’Faria",
-        "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-        "altura": 960,
-        "largura": 1280
+        "alt": "Ilha de frios completa montada para festa de 15 anos — D’Faria Gastronomia",
+        "src": "/__l5e/assets-v1/b68f532c-3f9a-4709-b9ea-563984a2b583/ilha-de-frios-escultura-melancia-dfaria.webp",
+        "altura": 1050,
+        "largura": 1400
       },
       "cartao": {
         "imagem": {
-          "alt": "Festa de debutante com ilha de frios e massas D’Faria",
-          "src": "/__l5e/assets-v1/459e8554-24ce-4397-b95e-e3c6e7fa59fc/ilha-de-frios-evento-noturno-dfaria.webp",
-          "altura": 960,
-          "largura": 1280
+          "alt": "Ilha de frios completa montada para festa de 15 anos — D’Faria Gastronomia",
+          "src": "/__l5e/assets-v1/b68f532c-3f9a-4709-b9ea-563984a2b583/ilha-de-frios-escultura-melancia-dfaria.webp",
+          "altura": 1050,
+          "largura": 1400
         },
         "resumo": "Criado especialmente para festas de 15 anos: agrada tanto aos jovens quanto aos adultos.",
         "titulo": "Debutante — Ilha de Frios e Massa"
