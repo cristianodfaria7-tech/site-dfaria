@@ -335,10 +335,12 @@
       var urlApp = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encoded;
       var urlWeb = 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUMERO + '&text=' + encoded;
 
+      /* Conversão do Google Ads (via GA4): só aqui, depois da validação passar.
+         LGPD: nenhum dado pessoal, só o tipo da ação e a página. gtag vem do paginas-estaticas-sNN.js */
       if (typeof window.gtag === 'function') {
-        window.gtag('event', 'generate_lead', { event_category: 'orcamento', origem: origemAtual });
-      } else if (Array.isArray(window.dataLayer)) {
-        window.dataLayer.push({ event: 'generate_lead', origem: origemAtual });
+        var pagina = location.pathname;
+        try { pagina = decodeURIComponent(pagina); } catch (e) {}
+        window.gtag('event', 'envio_orcamento', { tipo_acao: 'orcamento_janela', pagina: pagina });
       }
 
       try {

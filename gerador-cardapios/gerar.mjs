@@ -145,7 +145,7 @@ function pagina({ title, description, url, foto, schemas, main, simulador }) {
     schemas.map(ld).join('') +
     '</head>' + molde('topo.html') + main + '</main>' + molde('rodape.html') +
     (simulador ? SIM_CSS + SIM_JS : '') +
-    `<!--/$--><script src="/assets/orcamento-dfaria.js?v=1" defer></script><script src="/assets/${js[0]}" defer></script></body></html>`;
+    `<!--/$--><script src="/assets/orcamento-dfaria.js?v=2" defer></script><script src="/assets/${js[0]}" defer></script></body></html>`;
 }
 
 function paginaCardapio(c) {
