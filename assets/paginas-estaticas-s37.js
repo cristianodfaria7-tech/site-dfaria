@@ -1,5 +1,5 @@
-/* D'Faria — script de TODAS as páginas (versão s36; o site não usa mais React).
-   Google Analytics (page_view e clique_whatsapp/clique_telefone), menu do celular,
+/* D'Faria — script de TODAS as páginas (versão s37; o site não usa mais React).
+   Google Analytics G-682595J4L0 (page_view e conversões clique_whatsapp/clique_telefone/envio_orcamento), menu do celular,
    janela "Solicite seu orçamento" e formulário da página /orcamento (abrem o WhatsApp),
    ampliar foto (anterior/próxima, setas do teclado), filtros da galeria,
    animações de entrada iguais às do site. */
@@ -22,17 +22,27 @@
     document.head.appendChild(s);
     gtag('js', new Date());
   }
+  if (typeof window.gtag !== 'function') window.gtag = gtag; /* usado por assets/orcamento-dfaria.js */
   var caminho = location.pathname;
   try { caminho = decodeURIComponent(caminho); } catch (e) {}
   gtag('config', GA, { page_path: caminho });
-  document.addEventListener('click', function (ev) {
+
+  /* Conversões para o Google Ads (importadas do GA4): clique_whatsapp, clique_telefone, envio_orcamento.
+     LGPD: NENHUM dado pessoal. Só o tipo da ação e a página (nunca o link, que pode ter nome/telefone). */
+  function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho }); }
+  var RE_ZAP = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i;
+  /* no window (fase de captura) para rodar ANTES do orcamento-dfaria.js, que para o clique no document */
+  window.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!(t instanceof Element)) return;
-    var a = t.closest('a[href]');
-    var href = a && a.getAttribute('href');
-    if (!href) return;
-    var nome = /wa\.me|whatsapp/i.test(href) ? 'clique_whatsapp' : href.indexOf('tel:') === 0 ? 'clique_telefone' : null;
-    if (nome) gtag('event', nome, { link_url: href });
+    var el = t.closest('a, button');
+    if (!el) return;
+    var href = (el.getAttribute('href') || '').trim();
+    if (RE_ZAP.test(href) || el.matches('.df-sim-zap, .df-gallery-cta-whatsapp')) {
+      evento('clique_whatsapp', el.closest('.df-orc-modal, form.quote-form') ? 'whatsapp_apos_formulario' : 'whatsapp');
+    } else if (/^tel:/i.test(href)) {
+      evento('clique_telefone', 'telefone');
+    }
   }, true);
 
   /* ---------- menu do celular ---------- */
@@ -115,6 +125,7 @@
       form.insertBefore(p, botao);
       return;
     }
+    evento('envio_orcamento', 'orcamento_pagina'); /* só depois da validação passar */
     var url = linkZap(r);
     var dados = { nome: r.nome, email: r.email, whatsapp: r.whatsapp, data_evento: r.data_evento, convidados: r.convidados,
       local: r.local, tipo_evento: r.tipo_evento, mensagem: r.mensagem, servicos: r.servicos, website: r.website };
