@@ -1,6 +1,7 @@
-/* D'Faria — script de TODAS as páginas (versão s38; o site não usa mais React).
-   Medição: Consent Mode v2 + aviso de cookies, Google Analytics G-682595J4L0, Tag Manager e Google Ads
-   (desligados até ter o ID), origem do visitante (gclid/utm) e conversões sem disparo duplicado.
+/* D'Faria — script de TODAS as páginas (versão s39; o site não usa mais React).
+   Medição: Consent Mode v2 + aviso de cookies, Google Analytics G-682595J4L0, Tag Manager GTM-5J2QDKBQ
+   (só carrega depois do aceite; o Google Ads AW-18071475701 é destino DENTRO do GTM),
+   origem do visitante (gclid/utm) e eventos clique_whatsapp / envio_orcamento / clique_telefone no dataLayer.
    Também: menu do celular, ampliar foto, filtros da galeria,
    animações de entrada, vídeos leves (carregam depois da página). */
 
@@ -10,11 +11,8 @@
    ===================================================================== */
 window.DFARIA_CFG = window.DFARIA_CFG || {
   GA4: 'G-682595J4L0',
-  GTM: '',                    /* PENDENTE: ex. 'GTM-ABC1234' (Tag Manager > Administrador > ID do contêiner) */
-  ADS: '',                    /* PENDENTE: ex. 'AW-123456789' (Google Ads > Metas > Conversões > tag) */
-  ADS_LABEL_FORMULARIO: '',   /* PENDENTE: rótulo da conversão "Pedido de orçamento (formulário)" */
-  ADS_LABEL_WHATSAPP: '',     /* PENDENTE: rótulo da conversão "Abriu WhatsApp" */
-  ADS_LABEL_TELEFONE: '',     /* PENDENTE: rótulo da conversão "Clique no telefone" */
+  GTM: 'GTM-5J2QDKBQ',        /* contêiner do Tag Manager. Também está no <head> de cada página (trecho dfaria-gtm-head). */
+  /* Google Ads AW-18071475701: NÃO colocar aqui. Ele é destino dentro do GTM; uma 2ª tag duplicaria. */
   PRAZO_RESPOSTA_HORAS: 0,    /* PENDENTE: ex. 4 -> "Retornamos em até 4 horas úteis". 0 = não mostra número */
   HORARIO: '09:00 às 17:00',
   GOOGLE_NOTA: '5,0',         /* nota no Perfil da Empresa no Google (conferida em 16/12/2026) */
@@ -63,17 +61,20 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
   var caminho = location.pathname;
   try { caminho = decodeURIComponent(caminho); } catch (e) {}
   gtag('config', GA, { page_path: caminho });
-  var ADS_OK = /^AW-\d+$/.test(CFG.ADS || '');
-  if (ADS_OK) gtag('config', CFG.ADS);
 
-  /* ---------- Google Tag Manager: só liga quando CFG.GTM tiver um ID válido ---------- */
-  if (/^GTM-[A-Z0-9]+$/.test(CFG.GTM || '') && !document.getElementById('dfaria-gtm')) {
+  /* ---------- Google Tag Manager: SÓ depois do aceite de cookies, uma única vez por página ----------
+     Quem já aceitou: o trecho do <head> carrega na hora (aqui é só a garantia).
+     Quem aceita agora: carrega no clique em "Aceitar". Quem recusou ou não respondeu: não carrega. */
+  function aceitou() { return !!(escolha && escolha.v === 'aceito'); }
+  function carregarGTM() {
+    if (!aceitou() || !/^GTM-[A-Z0-9]+$/.test(CFG.GTM || '') || document.getElementById('dfaria-gtm')) return;
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     var g = document.createElement('script');
     g.id = 'dfaria-gtm'; g.async = true;
     g.src = 'https://www.googletagmanager.com/gtm.js?id=' + CFG.GTM;
     document.head.appendChild(g);
   }
+  carregarGTM();
 
   /* ---------- Origem do visitante (anúncio/campanha) ----------
      Guarda gclid/utm na sessão (vale entre páginas). Só guarda por 90 dias no aparelho se a pessoa aceitar cookies.
@@ -129,32 +130,27 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
     }
   };
 
-  /* ---------- Conversões (GA4 + Google Ads + Tag Manager), sem disparo duplicado ----------
-     clique_whatsapp e clique_telefone: 1 por sessão. envio_orcamento: 1 por pedido.
-     LGPD: nenhum dado pessoal; só o tipo, a página e o nº do pedido. */
-  var LABEL = { envio_orcamento: CFG.ADS_LABEL_FORMULARIO, clique_whatsapp: CFG.ADS_LABEL_WHATSAPP, clique_telefone: CFG.ADS_LABEL_TELEFONE };
-  function conversao(nome, tipo, chave, extra) {
-    var k = 'dfaria_conv_' + nome + (chave ? '_' + chave : '');
+  /* ---------- Eventos de conversão, sem disparo duplicado ----------
+     dataLayer (Tag Manager): { event, tipo_acao, pagina } e NADA mais (sem nome, telefone, gclid, nº do pedido).
+     GA4: o mesmo evento, só para o G-682595J4L0 (send_to), para não vazar para outro destino.
+     clique_whatsapp e clique_telefone: 1 por sessão. envio_orcamento: 1 por pedido enviado com sucesso.
+     A trava de "já contou" é separada antes/depois do aceite: um clique antes do aceite não bloqueia o de depois. */
+  function conversao(nome, tipo, chave) {
+    var ok = aceitou();
+    var k = 'dfaria_conv_' + nome + (chave ? '_' + chave : '') + (ok ? '' : '_sem_aceite');
     if (ler('sessionStorage', k)) return false;
     gravar('sessionStorage', k, 1);
-    var p = { tipo_acao: tipo, pagina: caminho };
-    if (extra) for (var x in extra) p[x] = extra[x];
-    gtag('event', nome, p);
-    if (ADS_OK && LABEL[nome]) {
-      var c = { send_to: CFG.ADS + '/' + LABEL[nome] };
-      if (extra && extra.pedido_id) c.transaction_id = extra.pedido_id;
-      gtag('event', 'conversion', c);
-    }
-    window.dataLayer.push({ event: 'dfaria_' + nome, dfaria_tipo: tipo, dfaria_pagina: caminho, dfaria_pedido: (extra && extra.pedido_id) || '' });
+    gtag('event', nome, { tipo_acao: tipo, pagina: caminho, send_to: GA });
+    if (ok) window.dataLayer.push({ event: nome, tipo_acao: tipo, pagina: caminho });
     return true;
   }
-  function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho }); }
+  function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho, send_to: GA }); }
   window.DFariaMedicao = { conversao: conversao, evento: evento };
 
   var RE_ZAP = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i;
-  /* no window (fase de captura) para rodar ANTES do orcamento-dfaria.js, que para o clique no document.
-     Botão de WhatsApp fora da janela = abre o formulário antes (decisão de 30/11): conta "abriu_orcamento".
-     O WhatsApp de verdade abre pelo botão dentro da janela: aí conta a conversão clique_whatsapp. */
+  /* no window (fase de captura) para rodar ANTES do orcamento-dfaria.js, que trata o clique no document.
+     Desde 16/12 todo link de WhatsApp abre o WhatsApp direto (não passa mais pelo formulário).
+     Só o botão "Solicite seu orçamento" que por acaso aponta para o WhatsApp abre o formulário. */
   window.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!(t instanceof Element)) return;
@@ -162,9 +158,11 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
     if (!el) return;
     var href = (el.getAttribute('href') || '').trim();
     var dentro = !!el.closest('.df-orc-modal, .df-orc-inline');
-    if (RE_ZAP.test(href) || el.matches('.df-sim-zap, .df-gallery-cta-whatsapp')) {
-      if (dentro || !window.DFariaOrcamento) conversao('clique_whatsapp', dentro ? 'whatsapp_apos_formulario' : 'whatsapp_direto');
-      else evento('abriu_orcamento', 'botao_whatsapp');
+    var vaiProFormulario = !dentro && window.DFariaOrcamento && window.DFariaOrcamento.vaiParaFormulario && window.DFariaOrcamento.vaiParaFormulario(el);
+    if (RE_ZAP.test(href) && !vaiProFormulario) {
+      conversao('clique_whatsapp', dentro ? 'whatsapp_apos_formulario' : 'whatsapp');
+    } else if (RE_ZAP.test(href)) {
+      evento('abriu_orcamento', 'botao_orcamento');
     } else if (/^tel:/i.test(href)) {
       conversao('clique_telefone', 'telefone');
     } else if (!dentro && (el.hasAttribute('data-orcamento') || el.matches('.js-open-orcamento, .site-quote-button'))) {
@@ -176,7 +174,7 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
   function decidir(v) {
     gravar('localStorage', CONSENT_KEY, { v: v, ts: Date.now() });
     escolha = { v: v };
-    if (v === 'aceito') { gtag('consent', 'update', LIBERADO); var o = origemSalva(); if (o) gravar('localStorage', ORIG_KEY, o); }
+    if (v === 'aceito') { gtag('consent', 'update', LIBERADO); var o = origemSalva(); if (o) gravar('localStorage', ORIG_KEY, o); carregarGTM(); }
     else gtag('consent', 'update', NEGADO);
     var b = document.getElementById('df-cookies'); if (b) b.remove();
     document.documentElement.classList.remove('df-tem-cookies');

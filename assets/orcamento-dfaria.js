@@ -1,4 +1,4 @@
-/* Formulário único de orçamento D'Faria (v3) — janela (todos os botões) e página /orcamento.
+/* Formulário único de orçamento D'Faria (v4: links de WhatsApp abrem o WhatsApp direto) — janela (todos os botões) e página /orcamento.
    Regras: WhatsApp obrigatório (frente e PHP), e-mail opcional, cidade separada do local,
    faixa de investimento, nº do pedido (DF-AAMMDD-XXXX) e origem do anúncio (gclid/utm) no aviso interno.
    Depois de enviar: tela "Recebido" + botão do WhatsApp com os dados já escritos. */
@@ -219,9 +219,12 @@
       var urlApp = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(msgZap);
       var urlWeb = 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUMERO + '&text=' + encodeURIComponent(msgZap);
 
-      /* conversão: só depois da validação, 1 vez por pedido */
-      if (window.DFariaMedicao) window.DFariaMedicao.conversao('envio_orcamento', container.classList.contains('df-orc-inline') ? 'orcamento_pagina' : 'orcamento_janela', d.pedido_id, { pedido_id: d.pedido_id });
-      else if (typeof window.gtag === 'function') window.gtag('event', 'envio_orcamento', { tipo_acao: 'orcamento_janela', pagina: location.pathname, pedido_id: d.pedido_id });
+      /* conversão envio_orcamento: SÓ quando o servidor confirma o recebimento (ok). Nunca em erro de validação ou de envio.
+         1 vez por pedido; o nº do pedido serve só para não contar duas vezes, não vai para o Google. */
+      var tipoEnvio = container.classList.contains('df-orc-inline') ? 'orcamento_pagina' : 'orcamento_janela';
+      function contarEnvio() {
+        if (window.DFariaMedicao) window.DFariaMedicao.conversao('envio_orcamento', tipoEnvio, d.pedido_id);
+      }
 
       /* aviso interno: o PHP manda e-mail na hora. O bloco "Dados internos" vai também dentro da mensagem
          para aparecer no e-mail mesmo com a versão antiga do PHP. */
@@ -269,7 +272,7 @@
       try {
         fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: true })
           .then(function (r) { return r.json()['catch'](function () { return { ok: r.ok }; }); })
-          .then(function (j) { clearTimeout(limite); telaSucesso(!!(j && j.ok)); })
+          .then(function (j) { clearTimeout(limite); var ok = !!(j && j.ok); if (ok) contarEnvio(); telaSucesso(ok); })
           ['catch'](function () { clearTimeout(limite); telaSucesso(false); });
       } catch (e) { clearTimeout(limite); telaSucesso(false); }
     });
@@ -350,18 +353,25 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarInline); else montarInline();
 
-  /* QUALQUER botão de orçamento ou link de WhatsApp abre o formulário antes (decisão de 30/11) */
+  /* Botão de orçamento abre o formulário. Link de WhatsApp abre o WhatsApp direto (decisão de 16/12,
+     substitui a de 30/11). Exceção: link de WhatsApp cujo texto é só "Solicite seu orçamento" (sem falar
+     em WhatsApp) continua abrindo o formulário, porque é isso que o botão promete. */
+  var RE_WA = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:\/\/)/i;
+  function vaiParaFormulario(gatilho) {
+    if (!gatilho || gatilho.closest('.df-orc-modal, .df-orc-inline')) return false;
+    if (gatilho.classList.contains('site-menu-button') || gatilho.classList.contains('df-gal-filter-btn')) return false;
+    var href = gatilho.getAttribute('href') || '';
+    if (RE_WA.test(href)) {
+      var rotulo = ((gatilho.textContent || '') + ' ' + (gatilho.getAttribute('aria-label') || '')).replace(/\s+/g, ' ');
+      return /or[çc]amento/i.test(rotulo) && !/whats/i.test(rotulo);
+    }
+    return gatilho.hasAttribute('data-orcamento') || gatilho.classList.contains('js-open-orcamento') ||
+      gatilho.classList.contains('site-quote-button');
+  }
   document.addEventListener('click', function (ev) {
     if (!(ev.target instanceof Element)) return;
-    if (ev.target.closest('.df-orc-modal, .df-orc-inline')) return;
     var gatilho = ev.target.closest('a, button');
-    if (!gatilho) return;
-    if (gatilho.classList.contains('site-menu-button') || gatilho.classList.contains('df-gal-filter-btn')) return;
-    var href = gatilho.getAttribute('href') || '';
-    var isWa = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:\/\/)/i.test(href);
-    var isOrc = gatilho.hasAttribute('data-orcamento') || gatilho.classList.contains('js-open-orcamento') ||
-      gatilho.classList.contains('site-quote-button') || gatilho.classList.contains('df-sim-zap') || gatilho.classList.contains('df-gallery-cta-whatsapp');
-    if (isWa || isOrc) {
+    if (vaiParaFormulario(gatilho)) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
       var nav = document.getElementById('menu-mobile'); if (nav && nav.contains(gatilho)) { var mb = document.querySelector('.site-menu-button'); if (mb) mb.click(); }
@@ -369,5 +379,5 @@
     }
   }, true);
 
-  window.DFariaOrcamento = { abrir: abrirModal, fechar: fecharModal, WHATSAPP_NUMERO: WHATSAPP_NUMERO };
+  window.DFariaOrcamento = { abrir: abrirModal, fechar: fecharModal, vaiParaFormulario: vaiParaFormulario, WHATSAPP_NUMERO: WHATSAPP_NUMERO };
 })();

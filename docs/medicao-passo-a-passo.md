@@ -29,16 +29,14 @@ Quem for preencher: troque o '' (vazio) pelo ID, mude o nome do arquivo para o p
 3. Configurações da conta > Rastreamento: auto-tagging LIGADO + sufixo do URL final
    (ver docs/mapa-anuncio-pagina.md).
 
-## 4. (Opcional, melhora a precisão) Tag do Google Ads direto no site
-1. Google Ads > Metas > Conversões > crie a ação "Site - pedido de orçamento" (Site, manual) >
-   "Usar o Google tag" > copie o ID `AW-…` e o rótulo (label) que aparece em `send_to: 'AW-…/rótulo'`.
-2. Mande o AW-… e os rótulos para quem cuida do site, que preenche ADS, ADS_LABEL_FORMULARIO,
-   ADS_LABEL_WHATSAPP e ADS_LABEL_TELEFONE. (Se usar isso, deixe as importadas do GA4 como secundárias.)
-
-## 5. (Opcional) Google Tag Manager
-Só se alguém for gerenciar tags por lá: tagmanager.google.com > Criar conta > contêiner "Web" >
-copie o ID `GTM-…` e mande para preencher em GTM. Não crie no GTM outra tag do GA4 (o site já envia).
-O site manda para o GTM os eventos `dfaria_envio_orcamento`, `dfaria_clique_whatsapp`, `dfaria_clique_telefone`.
+## 4 e 5. Google Tag Manager GTM-5J2QDKBQ + Google Ads AW-18071475701 (instalado em 16/12)
+O contêiner está no `<head>` de todas as páginas e só carrega depois que o visitante clica em "Aceitar".
+O Google Ads AW-18071475701 é destino dentro do GTM (não há segunda tag do Ads no site).
+O site manda para o dataLayer só `{event, tipo_acao, pagina}` com estes eventos:
+`clique_whatsapp` (1 por sessão), `clique_telefone` (1 por sessão), `envio_orcamento` (1 por pedido, só com sucesso).
+Para virarem conversão no Ads, no GTM: crie 3 acionadores "Evento personalizado" com esses nomes e
+3 tags "Conversão do Google Ads" (ID 18071475701 + rótulo de cada ação) > Enviar/Publicar.
+Não crie no GTM outra tag do GA4 (o site já envia para o G-682595J4L0).
 
 ## 6. Search Console: enviar o sitemap (2 min)
 search.google.com/search-console > propriedade dfariagastronomia.com.br > Sitemaps >
