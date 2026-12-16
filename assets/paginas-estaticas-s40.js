@@ -1,4 +1,4 @@
-/* D'Faria — script de TODAS as páginas (versão s39; o site não usa mais React).
+/* D'Faria — script de TODAS as páginas (versão s40; o site não usa mais React).
    Medição: Consent Mode v2 + aviso de cookies, Google Analytics G-682595J4L0, Tag Manager GTM-5J2QDKBQ
    (só carrega depois do aceite; o Google Ads AW-18071475701 é destino DENTRO do GTM),
    origem do visitante (gclid/utm) e eventos clique_whatsapp / envio_orcamento / clique_telefone no dataLayer.
@@ -34,27 +34,36 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
   function ler(st, k) { try { return JSON.parse(window[st].getItem(k) || 'null'); } catch (e) { return null; } }
   function gravar(st, k, v) { try { window[st].setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  /* ---------- Consent Mode v2: tudo NEGADO até a pessoa aceitar (LGPD) ---------- */
+  /* ---------- Duas filas separadas (correção de 16/12: eventos em dobro no Tag Manager) ----------
+     window.dataLayer = fila do Tag Manager: consentimento + 1 objeto {event, tipo_acao, pagina} por ação.
+     window.dfariaGA  = fila só do Google Analytics 4 (gtag.js carregado com &l=dfariaGA).
+     Antes os comandos gtag('event', ...) do GA4 iam para window.dataLayer e o GTM os tratava como um
+     2º evento com o mesmo nome (e reprocessava, ao carregar, os cliques feitos antes do aceite). */
   window.dataLayer = window.dataLayer || [];
-  function gtag() { window.dataLayer.push(arguments); } /* sempre arguments: array não chega ao GA4 */
-  if (typeof window.gtag !== 'function') window.gtag = gtag; /* usado por assets/orcamento-dfaria.js */
+  window.dfariaGA = window.dfariaGA || [];
+  function gtag() { window.dfariaGA.push(arguments); } /* GA4. Sempre arguments: array não chega ao GA4 */
+  function gtm() { window.dataLayer.push(arguments); } /* comandos de consentimento para o Tag Manager */
+  window.gtag = gtag; /* usado pelo simulador dos cardápios (só GA4) */
+
+  /* ---------- Consent Mode v2: tudo NEGADO até a pessoa aceitar (LGPD), nas duas filas ---------- */
   var CONSENT_KEY = 'dfaria_cookies_v1';
   var escolha = ler('localStorage', CONSENT_KEY); /* {v:'aceito'|'recusado', ts} */
   var NEGADO = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
   var LIBERADO = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' };
-  if (!window.__dfariaConsent) {
-    window.__dfariaConsent = true;
-    gtag('consent', 'default', Object.assign({ wait_for_update: 500 }, NEGADO));
-    gtag('set', 'ads_data_redaction', true);
-    gtag('set', 'url_passthrough', true); /* mantém o gclid entre páginas mesmo sem cookie */
-    if (escolha && escolha.v === 'aceito') gtag('consent', 'update', LIBERADO);
+  function consentimentoInicial(f) {
+    f('consent', 'default', Object.assign({ wait_for_update: 500 }, NEGADO));
+    f('set', 'ads_data_redaction', true);
+    f('set', 'url_passthrough', true); /* mantém o gclid entre páginas mesmo sem cookie */
+    if (escolha && escolha.v === 'aceito') f('consent', 'update', LIBERADO);
   }
+  if (!window.__dfariaConsent) { window.__dfariaConsent = true; consentimentoInicial(gtm); } /* o <head> já faz; aqui é garantia */
+  if (!window.__dfariaConsentGA) { window.__dfariaConsentGA = true; consentimentoInicial(gtag); }
 
-  /* ---------- Google Analytics 4 (e Google Ads, se configurado) ---------- */
+  /* ---------- Google Analytics 4, na fila própria (dfariaGA) ---------- */
   if (!document.getElementById('dfaria-google-analytics')) {
     var s = document.createElement('script');
     s.id = 'dfaria-google-analytics'; s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA + '&l=dfariaGA';
     document.head.appendChild(s);
     gtag('js', new Date());
   }
@@ -132,19 +141,28 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
 
   /* ---------- Eventos de conversão, sem disparo duplicado ----------
      dataLayer (Tag Manager): { event, tipo_acao, pagina } e NADA mais (sem nome, telefone, gclid, nº do pedido).
-     GA4: o mesmo evento, só para o G-682595J4L0 (send_to), para não vazar para outro destino.
+     GA4: o mesmo evento na fila própria (dfariaGA), que o Tag Manager não lê.
      clique_whatsapp e clique_telefone: 1 por sessão. envio_orcamento: 1 por pedido enviado com sucesso.
-     A trava de "já contou" é separada antes/depois do aceite: um clique antes do aceite não bloqueia o de depois. */
+     Uma trava para cada destino:
+     - GA4: 1 por sessão/pedido, com ou sem aceite (sem aceite vai sem cookie, pelo Consent Mode).
+     - Tag Manager: só ações feitas DEPOIS do aceite; uma ação antes do aceite não entra na fila do GTM,
+       então nada é reenviado quando o gtm.js carrega, e não impede a próxima ação já com aceite. */
   function conversao(nome, tipo, chave) {
-    var ok = aceitou();
-    var k = 'dfaria_conv_' + nome + (chave ? '_' + chave : '') + (ok ? '' : '_sem_aceite');
-    if (ler('sessionStorage', k)) return false;
-    gravar('sessionStorage', k, 1);
-    gtag('event', nome, { tipo_acao: tipo, pagina: caminho, send_to: GA });
-    if (ok) window.dataLayer.push({ event: nome, tipo_acao: tipo, pagina: caminho });
-    return true;
+    var k = 'dfaria_conv_' + nome + (chave ? '_' + chave : '');
+    var foi = false;
+    if (!ler('sessionStorage', k + '_ga4')) {
+      gravar('sessionStorage', k + '_ga4', 1);
+      gtag('event', nome, { tipo_acao: tipo, pagina: caminho });
+      foi = true;
+    }
+    if (aceitou() && !ler('sessionStorage', k + '_gtm')) {
+      gravar('sessionStorage', k + '_gtm', 1);
+      window.dataLayer.push({ event: nome, tipo_acao: tipo, pagina: caminho });
+      foi = true;
+    }
+    return foi;
   }
-  function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho, send_to: GA }); }
+  function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho }); } /* só GA4 */
   window.DFariaMedicao = { conversao: conversao, evento: evento };
 
   var RE_ZAP = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i;
@@ -174,8 +192,8 @@ window.DFARIA_CFG = window.DFARIA_CFG || {
   function decidir(v) {
     gravar('localStorage', CONSENT_KEY, { v: v, ts: Date.now() });
     escolha = { v: v };
-    if (v === 'aceito') { gtag('consent', 'update', LIBERADO); var o = origemSalva(); if (o) gravar('localStorage', ORIG_KEY, o); carregarGTM(); }
-    else gtag('consent', 'update', NEGADO);
+    if (v === 'aceito') { gtag('consent', 'update', LIBERADO); gtm('consent', 'update', LIBERADO); var o = origemSalva(); if (o) gravar('localStorage', ORIG_KEY, o); carregarGTM(); }
+    else { gtag('consent', 'update', NEGADO); gtm('consent', 'update', NEGADO); }
     var b = document.getElementById('df-cookies'); if (b) b.remove();
     document.documentElement.classList.remove('df-tem-cookies');
   }

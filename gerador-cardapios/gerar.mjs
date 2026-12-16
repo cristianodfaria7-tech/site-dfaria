@@ -107,7 +107,7 @@ const SIM_CSS = '<style id="df-sim-css">' +
   '</style>';
 const SIM_JS = `<script>(function(){
 var f=function(v){return 'R$ '+String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.');};
-var ga=function(){window.dataLayer=window.dataLayer||[];window.dataLayer.push(arguments);};
+var ga=function(){if(typeof window.gtag==='function')window.gtag.apply(null,arguments);};
 document.querySelectorAll('.df-sim').forEach(function(box){
   var d=JSON.parse(box.querySelector('.df-sim-dados').textContent);
   var inp=box.querySelector('input'),q=function(k){return box.querySelector('[data-df="'+k+'"]');};
