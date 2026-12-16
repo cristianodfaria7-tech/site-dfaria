@@ -1,20 +1,58 @@
-/* D'Faria — script de TODAS as páginas (versão s37; o site não usa mais React).
-   Google Analytics G-682595J4L0 (page_view e conversões clique_whatsapp/clique_telefone/envio_orcamento), menu do celular,
-   janela "Solicite seu orçamento" e formulário da página /orcamento (abrem o WhatsApp),
-   ampliar foto (anterior/próxima, setas do teclado), filtros da galeria,
-   animações de entrada iguais às do site. */
+/* D'Faria — script de TODAS as páginas (versão s38; o site não usa mais React).
+   Medição: Consent Mode v2 + aviso de cookies, Google Analytics G-682595J4L0, Tag Manager e Google Ads
+   (desligados até ter o ID), origem do visitante (gclid/utm) e conversões sem disparo duplicado.
+   Também: menu do celular, ampliar foto, filtros da galeria,
+   animações de entrada, vídeos leves (carregam depois da página). */
+
+/* =====================================================================
+   CONFIGURAÇÃO — o Cristiano (ou quem ajudar) só mexe AQUI.
+   Deixe '' (vazio) o que ainda não existe: fica desligado, sem erro.
+   ===================================================================== */
+window.DFARIA_CFG = window.DFARIA_CFG || {
+  GA4: 'G-682595J4L0',
+  GTM: '',                    /* PENDENTE: ex. 'GTM-ABC1234' (Tag Manager > Administrador > ID do contêiner) */
+  ADS: '',                    /* PENDENTE: ex. 'AW-123456789' (Google Ads > Metas > Conversões > tag) */
+  ADS_LABEL_FORMULARIO: '',   /* PENDENTE: rótulo da conversão "Pedido de orçamento (formulário)" */
+  ADS_LABEL_WHATSAPP: '',     /* PENDENTE: rótulo da conversão "Abriu WhatsApp" */
+  ADS_LABEL_TELEFONE: '',     /* PENDENTE: rótulo da conversão "Clique no telefone" */
+  PRAZO_RESPOSTA_HORAS: 0,    /* PENDENTE: ex. 4 -> "Retornamos em até 4 horas úteis". 0 = não mostra número */
+  HORARIO: '09:00 às 17:00',
+  GOOGLE_NOTA: '5,0',         /* nota no Perfil da Empresa no Google (conferida em 16/12/2026) */
+  GOOGLE_AVALIACOES: 61,      /* total de avaliações no Google (conferido em 16/12/2026). Atualize só aqui. */
+  GOOGLE_PERFIL: 'https://maps.app.goo.gl/XxvD7fj4kPPdrWEh6'
+};
+
 (function () {
   'use strict';
-  var GA = 'G-682595J4L0';
+  var CFG = window.DFARIA_CFG;
+  var GA = CFG.GA4;
   var ZAP = '5515996834734';
   var BTN = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 ';
   var BTN_PRIMARIO = BTN + 'bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2';
   var ICONE_X = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
   var ICONE_MENU = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>';
 
-  /* ---------- Google Analytics (igual ao do React) ---------- */
+  /* ---------- armazenamento seguro (navegador sem localStorage não quebra nada) ---------- */
+  function ler(st, k) { try { return JSON.parse(window[st].getItem(k) || 'null'); } catch (e) { return null; } }
+  function gravar(st, k, v) { try { window[st].setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- Consent Mode v2: tudo NEGADO até a pessoa aceitar (LGPD) ---------- */
   window.dataLayer = window.dataLayer || [];
-  function gtag() { window.dataLayer.push(arguments); }
+  function gtag() { window.dataLayer.push(arguments); } /* sempre arguments: array não chega ao GA4 */
+  if (typeof window.gtag !== 'function') window.gtag = gtag; /* usado por assets/orcamento-dfaria.js */
+  var CONSENT_KEY = 'dfaria_cookies_v1';
+  var escolha = ler('localStorage', CONSENT_KEY); /* {v:'aceito'|'recusado', ts} */
+  var NEGADO = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
+  var LIBERADO = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' };
+  if (!window.__dfariaConsent) {
+    window.__dfariaConsent = true;
+    gtag('consent', 'default', Object.assign({ wait_for_update: 500 }, NEGADO));
+    gtag('set', 'ads_data_redaction', true);
+    gtag('set', 'url_passthrough', true); /* mantém o gclid entre páginas mesmo sem cookie */
+    if (escolha && escolha.v === 'aceito') gtag('consent', 'update', LIBERADO);
+  }
+
+  /* ---------- Google Analytics 4 (e Google Ads, se configurado) ---------- */
   if (!document.getElementById('dfaria-google-analytics')) {
     var s = document.createElement('script');
     s.id = 'dfaria-google-analytics'; s.async = true;
@@ -22,28 +60,162 @@
     document.head.appendChild(s);
     gtag('js', new Date());
   }
-  if (typeof window.gtag !== 'function') window.gtag = gtag; /* usado por assets/orcamento-dfaria.js */
   var caminho = location.pathname;
   try { caminho = decodeURIComponent(caminho); } catch (e) {}
   gtag('config', GA, { page_path: caminho });
+  var ADS_OK = /^AW-\d+$/.test(CFG.ADS || '');
+  if (ADS_OK) gtag('config', CFG.ADS);
 
-  /* Conversões para o Google Ads (importadas do GA4): clique_whatsapp, clique_telefone, envio_orcamento.
-     LGPD: NENHUM dado pessoal. Só o tipo da ação e a página (nunca o link, que pode ter nome/telefone). */
+  /* ---------- Google Tag Manager: só liga quando CFG.GTM tiver um ID válido ---------- */
+  if (/^GTM-[A-Z0-9]+$/.test(CFG.GTM || '') && !document.getElementById('dfaria-gtm')) {
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    var g = document.createElement('script');
+    g.id = 'dfaria-gtm'; g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtm.js?id=' + CFG.GTM;
+    document.head.appendChild(g);
+  }
+
+  /* ---------- Origem do visitante (anúncio/campanha) ----------
+     Guarda gclid/utm na sessão (vale entre páginas). Só guarda por 90 dias no aparelho se a pessoa aceitar cookies.
+     Vai junto no pedido de orçamento (e-mail interno) para saber qual palavra-chave virou cliente. */
+  var ORIG_KEY = 'dfaria_origem_v1';
+  var CAMPOS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  function origemSalva() {
+    var o = ler('sessionStorage', ORIG_KEY) || ler('localStorage', ORIG_KEY);
+    if (o && o.ts && Date.now() - o.ts > 90 * 864e5) o = null;
+    return o;
+  }
+  (function capturar() {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var nova = {}, tem = false;
+    CAMPOS.forEach(function (c) { var v = q.get(c); if (v) { nova[c] = String(v).slice(0, 150); tem = true; } });
+    var atual = origemSalva();
+    var ref = '';
+    try { if (document.referrer && new URL(document.referrer).host !== location.host) ref = new URL(document.referrer).host; } catch (e) {}
+    if (tem) {
+      nova.entrada = caminho; nova.ref = ref; nova.ts = Date.now();
+      atual = nova;
+    } else if (!atual) {
+      atual = { entrada: caminho, ref: ref, ts: Date.now() };
+    } else return void gravar('sessionStorage', ORIG_KEY, atual);
+    gravar('sessionStorage', ORIG_KEY, atual);
+    if (escolha && escolha.v === 'aceito') gravar('localStorage', ORIG_KEY, atual);
+  })();
+  function veioDoGoogleAds(o) {
+    return !!(o && (o.gclid || o.gbraid || o.wbraid || (/google/i.test(o.utm_source || '') && /cpc|ppc|paid|pago/i.test(o.utm_medium || ''))));
+  }
+  window.DFariaOrigem = {
+    dados: function () { return origemSalva() || {}; },
+    /* frase curta para o WhatsApp (sem poluir): só quando veio de anúncio/campanha */
+    codigoCurto: function () {
+      var o = origemSalva();
+      if (veioDoGoogleAds(o)) return 'Vim pelo Google';
+      if (o && o.utm_source) return 'Vim pelo ' + String(o.utm_source).slice(0, 30);
+      return '';
+    },
+    /* texto completo para o aviso interno (e-mail) */
+    resumo: function () {
+      var o = origemSalva() || {};
+      var l = [];
+      l.push('Canal: ' + (veioDoGoogleAds(o) ? 'Google Ads (anúncio)' : o.utm_source ? 'Campanha ' + o.utm_source + (o.utm_medium ? ' / ' + o.utm_medium : '') : o.ref ? 'Veio de ' + o.ref : 'Direto ou busca orgânica'));
+      if (o.utm_campaign) l.push('Campanha: ' + o.utm_campaign);
+      if (o.utm_term) l.push('Palavra-chave: ' + o.utm_term);
+      if (o.utm_content) l.push('Anúncio: ' + o.utm_content);
+      if (o.gclid) l.push('gclid: ' + o.gclid);
+      if (o.gbraid) l.push('gbraid: ' + o.gbraid);
+      if (o.wbraid) l.push('wbraid: ' + o.wbraid);
+      l.push('Página de entrada: ' + (o.entrada || caminho));
+      return l.join('\n');
+    }
+  };
+
+  /* ---------- Conversões (GA4 + Google Ads + Tag Manager), sem disparo duplicado ----------
+     clique_whatsapp e clique_telefone: 1 por sessão. envio_orcamento: 1 por pedido.
+     LGPD: nenhum dado pessoal; só o tipo, a página e o nº do pedido. */
+  var LABEL = { envio_orcamento: CFG.ADS_LABEL_FORMULARIO, clique_whatsapp: CFG.ADS_LABEL_WHATSAPP, clique_telefone: CFG.ADS_LABEL_TELEFONE };
+  function conversao(nome, tipo, chave, extra) {
+    var k = 'dfaria_conv_' + nome + (chave ? '_' + chave : '');
+    if (ler('sessionStorage', k)) return false;
+    gravar('sessionStorage', k, 1);
+    var p = { tipo_acao: tipo, pagina: caminho };
+    if (extra) for (var x in extra) p[x] = extra[x];
+    gtag('event', nome, p);
+    if (ADS_OK && LABEL[nome]) {
+      var c = { send_to: CFG.ADS + '/' + LABEL[nome] };
+      if (extra && extra.pedido_id) c.transaction_id = extra.pedido_id;
+      gtag('event', 'conversion', c);
+    }
+    window.dataLayer.push({ event: 'dfaria_' + nome, dfaria_tipo: tipo, dfaria_pagina: caminho, dfaria_pedido: (extra && extra.pedido_id) || '' });
+    return true;
+  }
   function evento(nome, tipo) { gtag('event', nome, { tipo_acao: tipo, pagina: caminho }); }
+  window.DFariaMedicao = { conversao: conversao, evento: evento };
+
   var RE_ZAP = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i;
-  /* no window (fase de captura) para rodar ANTES do orcamento-dfaria.js, que para o clique no document */
+  /* no window (fase de captura) para rodar ANTES do orcamento-dfaria.js, que para o clique no document.
+     Botão de WhatsApp fora da janela = abre o formulário antes (decisão de 30/11): conta "abriu_orcamento".
+     O WhatsApp de verdade abre pelo botão dentro da janela: aí conta a conversão clique_whatsapp. */
   window.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!(t instanceof Element)) return;
     var el = t.closest('a, button');
     if (!el) return;
     var href = (el.getAttribute('href') || '').trim();
+    var dentro = !!el.closest('.df-orc-modal, .df-orc-inline');
     if (RE_ZAP.test(href) || el.matches('.df-sim-zap, .df-gallery-cta-whatsapp')) {
-      evento('clique_whatsapp', el.closest('.df-orc-modal, form.quote-form') ? 'whatsapp_apos_formulario' : 'whatsapp');
+      if (dentro || !window.DFariaOrcamento) conversao('clique_whatsapp', dentro ? 'whatsapp_apos_formulario' : 'whatsapp_direto');
+      else evento('abriu_orcamento', 'botao_whatsapp');
     } else if (/^tel:/i.test(href)) {
-      evento('clique_telefone', 'telefone');
+      conversao('clique_telefone', 'telefone');
+    } else if (!dentro && (el.hasAttribute('data-orcamento') || el.matches('.js-open-orcamento, .site-quote-button'))) {
+      evento('abriu_orcamento', 'botao_orcamento');
     }
   }, true);
+
+  /* ---------- aviso de cookies: pequeno, no rodapé, NUNCA bloqueia orçamento nem WhatsApp ---------- */
+  function decidir(v) {
+    gravar('localStorage', CONSENT_KEY, { v: v, ts: Date.now() });
+    escolha = { v: v };
+    if (v === 'aceito') { gtag('consent', 'update', LIBERADO); var o = origemSalva(); if (o) gravar('localStorage', ORIG_KEY, o); }
+    else gtag('consent', 'update', NEGADO);
+    var b = document.getElementById('df-cookies'); if (b) b.remove();
+    document.documentElement.classList.remove('df-tem-cookies');
+  }
+  if (!escolha && !/^\/painel/.test(caminho)) {
+    var avisoCookies = function () {
+      if (document.getElementById('df-cookies')) return;
+      var b = document.createElement('div');
+      b.id = 'df-cookies'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Aviso de cookies');
+      b.innerHTML = '<p>Cookies de medição. <a href="/politica-de-privacidade">Saiba mais</a></p>' +
+        '<div><button type="button" data-c="recusado">Recusar</button><button type="button" data-c="aceito" class="df-cookies-ok">Aceitar</button></div>';
+      b.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('button[data-c]'); if (x) decidir(x.getAttribute('data-c')); });
+      document.body.appendChild(b);
+      document.documentElement.classList.add('df-tem-cookies');
+    };
+    if (document.body) avisoCookies(); else document.addEventListener('DOMContentLoaded', avisoCookies);
+  }
+  window.DFariaCookies = { aceitar: function () { decidir('aceito'); }, recusar: function () { decidir('recusado'); } };
+
+  /* ---------- números do Google (nota e total de avaliações) vêm da CONFIGURAÇÃO acima ---------- */
+  document.querySelectorAll('[data-google-avaliacoes]').forEach(function (e) { e.textContent = String(CFG.GOOGLE_AVALIACOES); });
+  document.querySelectorAll('[data-google-nota]').forEach(function (e) { e.textContent = CFG.GOOGLE_NOTA; });
+
+  /* ---------- vídeos leves: só carregam DEPOIS da página (não atrasam o conteúdo no celular) ----------
+     <video data-video-celular="..540p.mp4" data-video-desktop="..720p.mp4" poster=".."> */
+  function ligarVideos() {
+    var con = navigator.connection || {};
+    if (con.saveData || /(^|-)2g$/.test(con.effectiveType || '')) return; /* internet fraca: fica só a foto */
+    document.querySelectorAll('video[data-video-celular]').forEach(function (v) {
+      var src = window.matchMedia('(max-width: 767px)').matches ? v.getAttribute('data-video-celular') : (v.getAttribute('data-video-desktop') || v.getAttribute('data-video-celular'));
+      if (!src || v.getAttribute('src')) return;
+      v.muted = true; v.setAttribute('muted', '');
+      v.addEventListener('playing', function () { v.classList.add('df-tocando'); });
+      v.src = src;
+      var p = v.play(); if (p && p['catch']) p['catch'](function () {});
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(ligarVideos, 300);
+  else window.addEventListener('load', function () { setTimeout(ligarVideos, 300); });
 
   /* ---------- menu do celular ---------- */
   var header = document.querySelector('header.site-header');
@@ -83,73 +255,7 @@
 
   /* janela de orcamento unificada em assets/orcamento-dfaria.js */
 
-  /* ---------- formulário (mesmas regras e mensagens do site) ---------- */
-  var EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
-  function validar(fd) {
-    var v = function (k) { var x = fd.get(k); return x == null ? '' : String(x); };
-    var d = {
-      nome: v('nome').trim(), email: v('email').trim(), whatsapp: v('whatsapp').trim(),
-      data_evento: v('data_evento'), convidados: Number(v('convidados')), local: v('local').trim(),
-      tipo_evento: v('tipo_evento').trim(), mensagem: v('mensagem').trim(), servicos: v('servicos').trim(), website: v('website')
-    };
-    if (d.nome.length < 2) return 'Informe seu nome completo.';
-    if (d.nome.length > 120) return 'Informe seu nome completo.';
-    if (d.email.length > 255 || (d.email !== '' && !EMAIL.test(d.email))) return 'Informe um e-mail válido.';
-    if (d.whatsapp.length > 30 || (d.whatsapp !== '' && d.whatsapp.replace(/\D/g, '').length < 10)) return 'Informe um WhatsApp com DDD.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data_evento)) return 'Informe a data do evento.';
-    if (!Number.isInteger(d.convidados) || d.convidados < 1 || d.convidados > 999999) return 'Informe o número de convidados.';
-    if (d.local.length < 2 || d.local.length > 200) return 'Informe a cidade e o local do evento.';
-    if (d.tipo_evento.length < 2 || d.tipo_evento.length > 80) return 'Informe o tipo de evento.';
-    if (d.mensagem.length > 2000 || d.servicos.length > 200 || d.website.length > 0) return 'Confira os dados informados.';
-    if (d.email === '' && d.whatsapp === '') return 'Informe seu WhatsApp ou seu e-mail.';
-    return d;
-  }
-  function dataBR(s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-  function linkZap(d) {
-    var txt = ['Olá! Gostaria de solicitar um orçamento.', '', 'Nome: ' + d.nome,
-      'WhatsApp: ' + (d.whatsapp || 'não informado'), 'E-mail: ' + (d.email || 'não informado'),
-      'Data do evento: ' + dataBR(d.data_evento), 'Tipo de evento: ' + d.tipo_evento,
-      'Número de convidados: ' + d.convidados, 'Cidade e local: ' + d.local,
-      'Serviços de interesse: ' + (d.servicos || 'não informado'), 'Mensagem adicional: ' + (d.mensagem || 'nenhuma')].join('\n');
-    return 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent(txt);
-  }
-  function enviar(ev) {
-    ev.preventDefault();
-    var form = ev.currentTarget;
-    var velho = form.querySelector('.quote-error'); if (velho) velho.remove();
-    var r = validar(new FormData(form));
-    var botao = form.querySelector('.quote-submit');
-    if (typeof r === 'string') {
-      var p = document.createElement('p');
-      p.setAttribute('role', 'alert'); p.className = 'quote-error quote-wide'; p.textContent = r;
-      form.insertBefore(p, botao);
-      return;
-    }
-    evento('envio_orcamento', 'orcamento_pagina'); /* só depois da validação passar */
-    var url = linkZap(r);
-    var dados = { nome: r.nome, email: r.email, whatsapp: r.whatsapp, data_evento: r.data_evento, convidados: r.convidados,
-      local: r.local, tipo_evento: r.tipo_evento, mensagem: r.mensagem, servicos: r.servicos, website: r.website };
-    try {
-      fetch('/api/enviar-orcamento.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), keepalive: true })['catch'](function () {});
-    } catch (e) {}
-    var st = form.querySelector('p[role="status"]');
-    if (!st) {
-      st = document.createElement('p'); st.className = 'quote-wide'; st.setAttribute('role', 'status');
-      st.appendChild(document.createTextNode('O WhatsApp não abriu? '));
-      var a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.textDecoration = 'underline';
-      a.textContent = 'Clique aqui para abrir a conversa com sua mensagem';
-      st.appendChild(a); st.appendChild(document.createTextNode('.'));
-      form.appendChild(st);
-    }
-    st.querySelector('a').href = url;
-    window.open(url, '_blank', 'noopener');
-  }
-
-  /* ---------- formulário fixo da página (ex.: /orcamento) ---------- */
-  document.querySelectorAll('form.quote-form').forEach(function (f) {
-    if (f.closest('.df-dialog-content')) return;
-    f.addEventListener('submit', enviar);
-  });
+  /* formulário de orçamento (janela e página /orcamento): assets/orcamento-dfaria.js */
 
   /* ---------- galeria: filtros por categoria ---------- */
   var filtroAtual = 'Todos';

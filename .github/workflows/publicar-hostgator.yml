@@ -105,6 +105,8 @@ jobs:
             gerador-cardapios/**
             gerador-painel/**
             supabase/**
+            docs/**
+            .ferramentas/**
 
       - name: Conferir no ar - as 53 URLs travadas respondem
         run: |

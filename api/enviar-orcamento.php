@@ -101,11 +101,33 @@ if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-if (empty($whatsapp) && empty($email)) {
+// WhatsApp é OBRIGATÓRIO (16/12/2026): nenhum pedido entra sem telefone. E-mail é opcional.
+$whatsDigitos = preg_replace('/\D/', '', $whatsapp);
+if (strlen($whatsDigitos) > 11 && strpos($whatsDigitos, '55') === 0) {
+    $whatsDigitos = substr($whatsDigitos, 2);
+}
+if (strlen($whatsDigitos) < 10 || strlen($whatsDigitos) > 11) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'erro' => 'Informe ao menos um meio de contato (WhatsApp ou E-mail).'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'erro' => 'Informe seu WhatsApp com DDD.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+// Campos novos do formulário v3 (16/12/2026): nº do pedido, faixa de investimento e origem do anúncio.
+function uma_linha(string $s): string { return trim(preg_replace('/[\r\n\t]+/', ' ', $s)); }
+$pedidoId   = preg_replace('/[^A-Z0-9-]/', '', strtoupper(sanitizar_campo($data['pedido_id'] ?? '', 20)));
+if ($pedidoId === '') {
+    $pedidoId = 'DF-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
+}
+$faixa      = uma_linha(sanitizar_campo($data['faixa_investimento'] ?? '', 60));
+$botao      = uma_linha(sanitizar_campo($data['origem'] ?? '', 120));
+$orig = [];
+foreach (['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'pagina_entrada', 'pagina_pedido'] as $k) {
+    $orig[$k] = uma_linha(sanitizar_campo($data[$k] ?? '', 200));
+}
+$veioAnuncio = ($orig['gclid'] !== '' || $orig['gbraid'] !== '' || $orig['wbraid'] !== ''
+    || (stripos($orig['utm_source'], 'google') !== false && preg_match('/cpc|ppc|paid|pago/i', $orig['utm_medium'])));
+// a mensagem pode trazer o bloco "--- Dados internos ---" (para o PHP antigo). Aqui os dados já vão separados.
+$mensagemCliente = trim(preg_replace('/\s*--- Dados internos ---[\s\S]*$/u', '', $mensagem));
 
 // 5. Carregamento Seguro das Credenciais Externas (Exclusivamente fora da raiz pública public_html)
 $configExterna = [];
@@ -142,9 +164,12 @@ if (empty($tokenSegredo)) {
 
 // 6. Envio do E-mail Transacional (Garantia Operacional Incondicional)
 $destinatarioEmail = $configExterna['EMAIL_DESTINATARIO'] ?? 'contato@dfariagastronomia.com.br';
-$assuntoEmail = "Novo Pedido de Orçamento pelo Site — {$nome}";
+$assuntoEmail = uma_linha(($veioAnuncio ? '[GOOGLE ADS] ' : '') . "Pedido {$pedidoId} — {$nome} — " . ($tipoEvento !== '' ? $tipoEvento : 'orçamento') . ($dataEvento !== '' ? " — {$dataEvento}" : ''));
 
-$corpoEmail = "Novo pedido de orçamento recebido através do site oficial:\n\n";
+$linkZapCliente = 'https://wa.me/55' . $whatsDigitos;
+$corpoEmail = "Novo pedido de orçamento recebido pelo site (responder rápido!):\n\n";
+$corpoEmail .= "Pedido nº: {$pedidoId}\n";
+$corpoEmail .= "Chamar o cliente no WhatsApp: {$linkZapCliente}\n\n";
 $corpoEmail .= "Nome: {$nome}\n";
 $corpoEmail .= "WhatsApp: " . ($whatsapp !== '' ? $whatsapp : "Não informado") . "\n";
 $corpoEmail .= "E-mail: " . ($email !== '' ? $email : "Não informado") . "\n";
@@ -153,8 +178,16 @@ $corpoEmail .= "Data do Evento: " . ($dataEvento !== '' ? $dataEvento : "Data a 
 $corpoEmail .= "Número de Convidados: " . ($convidados !== '' ? $convidados : "Não informado") . "\n";
 $corpoEmail .= "Cidade: " . ($cidade !== '' ? $cidade : "Não informada") . "\n";
 $corpoEmail .= "Local: " . ($local !== '' ? $local : "Não informado") . "\n";
-$corpoEmail .= "Serviços de Interesse: " . ($servicos !== '' ? $servicos : "Não informado") . "\n";
-$corpoEmail .= "Mensagem/Observações:\n" . ($mensagem !== '' ? $mensagem : "Nenhuma") . "\n\n";
+$corpoEmail .= "Investimento previsto: " . ($faixa !== '' ? $faixa : "Não informado") . "\n";
+$corpoEmail .= "Cardápio/Serviços de Interesse: " . ($servicos !== '' ? $servicos : "Não informado") . "\n";
+$corpoEmail .= "Mensagem/Observações:\n" . ($mensagemCliente !== '' ? $mensagemCliente : "Nenhuma") . "\n\n";
+$corpoEmail .= "--- Origem (para saber qual anúncio trouxe o pedido) ---\n";
+$corpoEmail .= "Canal: " . ($veioAnuncio ? 'Google Ads (anúncio)' : ($orig['utm_source'] !== '' ? 'Campanha ' . $orig['utm_source'] . ' / ' . $orig['utm_medium'] : 'Direto ou busca orgânica')) . "\n";
+foreach (['utm_campaign' => 'Campanha', 'utm_term' => 'Palavra-chave', 'utm_content' => 'Anúncio', 'gclid' => 'gclid', 'gbraid' => 'gbraid', 'wbraid' => 'wbraid', 'pagina_entrada' => 'Página de entrada', 'pagina_pedido' => 'Página do pedido'] as $k => $rot) {
+    if ($orig[$k] !== '') $corpoEmail .= "{$rot}: {$orig[$k]}\n";
+}
+if ($botao !== '') $corpoEmail .= "Botão usado: {$botao}\n";
+$corpoEmail .= "\nDepois, marque na planilha de pedidos se virou orçamento / fechou (coluna do pedido {$pedidoId}).\n";
 $corpoEmail .= "---\nEnviado em " . date('d/m/Y H:i:s') . " pelo site https://dfariagastronomia.com.br\n";
 
 $headersEmail = [
@@ -166,11 +199,60 @@ $headersEmail = [
 
 $emailEnviado = @mail(
     $destinatarioEmail,
-    $assuntoEmail,
+    '=?UTF-8?B?' . base64_encode($assuntoEmail) . '?=',
     $corpoEmail,
     implode("\r\n", $headersEmail),
     "-f " . $destinatarioEmail
 );
+
+// 6b. Planilha automática (CSV) FORA do public_html, na mesma pasta config/ das credenciais.
+//     Colunas iguais ao modelo docs/planilha-pedidos-modelo.csv. Abrir no Excel/Google Planilhas.
+$csvGravado = false;
+$pastaConfig = '';
+foreach ($candidatosConfig as $c) { if (is_dir(dirname($c))) { $pastaConfig = dirname($c); break; } }
+if ($pastaConfig !== '' && is_writable($pastaConfig)) {
+    $csv = $pastaConfig . '/pedidos-site.csv';
+    $novo = !file_exists($csv);
+    $fh = @fopen($csv, 'a');
+    if ($fh) {
+        if ($novo) fputcsv($fh, ['pedido_id', 'recebido_em', 'nome', 'whatsapp', 'tipo_evento', 'data_evento', 'cidade', 'convidados', 'faixa_investimento', 'canal', 'campanha', 'palavra_chave', 'gclid', 'pagina_entrada', 'virou_orcamento', 'fechou', 'valor_fechado']);
+        $linha = [$pedidoId, date('Y-m-d H:i:s'), $nome, $whatsapp, $tipoEvento, $dataEvento, $cidade, $convidados, $faixa,
+            $veioAnuncio ? 'google_ads' : ($orig['utm_source'] !== '' ? $orig['utm_source'] : 'direto_organico'),
+            $orig['utm_campaign'], $orig['utm_term'], $orig['gclid'], $orig['pagina_entrada'], '', '', ''];
+        // evita fórmula no Excel (campo começando com = + - @)
+        $linha = array_map(function ($v) { $v = uma_linha((string)$v); return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v; }, $linha);
+        fputcsv($fh, $linha);
+        fclose($fh);
+        $csvGravado = true;
+    }
+}
+
+// 6c. Aviso imediato no WhatsApp/celular (opcional, PENDENTE de configuração no arquivo de credenciais):
+//     'AVISO_WEBHOOK_URL' => URL de um cenário Make/Zapier/n8n que manda WhatsApp (recebe JSON), e/ou
+//     'CALLMEBOT_TELEFONE' + 'CALLMEBOT_APIKEY' => serviço gratuito CallMeBot (WhatsApp para o próprio número).
+$resumoAviso = "Novo pedido {$pedidoId}: {$nome}, {$tipoEvento}, {$dataEvento}, {$cidade}, {$convidados} conv., {$faixa}. "
+    . ($veioAnuncio ? 'Veio do Google Ads. ' : '') . "Cliente: {$linkZapCliente}";
+$avisoEnviado = false;
+if (function_exists('curl_init')) {
+    if (!empty($configExterna['AVISO_WEBHOOK_URL'])) {
+        $ch = curl_init((string)$configExterna['AVISO_WEBHOOK_URL']);
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 4,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['texto' => $resumoAviso, 'pedido_id' => $pedidoId], JSON_UNESCAPED_UNICODE)]);
+        curl_exec($ch);
+        $avisoEnviado = ((int)curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 200 && (int)curl_getinfo($ch, CURLINFO_HTTP_CODE) < 300);
+        curl_close($ch);
+    }
+    if (!empty($configExterna['CALLMEBOT_TELEFONE']) && !empty($configExterna['CALLMEBOT_APIKEY'])) {
+        $u = 'https://api.callmebot.com/whatsapp.php?phone=' . rawurlencode((string)$configExterna['CALLMEBOT_TELEFONE'])
+            . '&text=' . rawurlencode($resumoAviso) . '&apikey=' . rawurlencode((string)$configExterna['CALLMEBOT_APIKEY']);
+        $ch = curl_init($u);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 4]);
+        curl_exec($ch);
+        $avisoEnviado = $avisoEnviado || ((int)curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200);
+        curl_close($ch);
+    }
+}
 
 // 7. Sincronização Automática com o CRM (Supabase RPC no projeto oficial idrfcnsdsbuepcyhvzza)
 $crmSincronizado = false;
@@ -242,7 +324,10 @@ if ($emailEnviado || $crmSincronizado) {
     http_response_code(200);
     echo json_encode([
         'ok'               => true,
+        'pedido_id'        => $pedidoId,
         'email_enviado'    => (bool)$emailEnviado,
+        'aviso_whatsapp'   => (bool)$avisoEnviado,
+        'planilha'         => (bool)$csvGravado,
         'crm_sincronizado' => (bool)$crmSincronizado
     ], JSON_UNESCAPED_UNICODE);
 } else {

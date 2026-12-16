@@ -7,7 +7,7 @@
       "@id": "https://dfariagastronomia.com.br#localbusiness",
       "additionalType": "https://schema.org/CateringBusiness",
       "name": "D'Faria Gastronomia e Eventos",
-      "description": "Buffet e gastronomia para casamentos, eventos corporativos, formaturas e celebrações, com mais de 38 anos de experiência.",
+      "description": "Buffet para casamentos, eventos corporativos, formaturas e celebrações em Cesário Lange e região. Chef Cristiano, 38 anos de experiência. D’Faria Gastronomia e Eventos, desde 2016, com 320 eventos realizados em Cesário Lange e região.",
       "url": "https://dfariagastronomia.com.br",
       "image": "https://dfariagastronomia.com.br/og-dfaria.jpg",
       "telephone": "+5515996834734",
@@ -75,7 +75,20 @@
           "@type": "City",
           "name": "Porangaba"
         }
-      ]
+      ],
+      "foundingDate": "2016",
+      "hasMap": "https://maps.app.goo.gl/XxvD7fj4kPPdrWEh6",
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -23.2244,
+        "longitude": -47.9538
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "5.0",
+        "bestRating": "5",
+        "reviewCount": "61"
+      }
     }
   },
   "lista": {

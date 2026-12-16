@@ -68,7 +68,7 @@ const DEFAULT_PAGES = {
       {
         "id": "sec-6",
         "titulo": "Desde 2016, com mais de 38 anos de experiência por trás",
-        "texto": "O D’Faria nasceu em 2016, mas a experiência que sustenta a casa vem de mais de 38 anos do chef Cristiano De Faria entre gastronomia, gestão, planejamento, coordenação de equipes, atendimento, logística e estrutura — em eventos pequenos e em grandes operações.\n\nNúmeros que sustentam a promessa\n\nTodos os números abaixo se referem à trajetória real do D’Faria e do chef Cristiano De Faria.\n\n38+ anos\n\nde experiência profissional do chef Cristiano De Faria\n\nTrajetória pessoal dedicada a gastronomia, serviço e operação de eventos — o D’Faria existe desde 2016.\n\n2.000 eventos\n\nservidos do primeiro ao último prato\n\nCasamentos, festas de família, formaturas e celebrações corporativas.\n\n8.500 convidados\n\nna maior operação já supervisionada\n\nCenter Norte, São Paulo — operação conduzida na trajetória profissional anterior ao D’Faria.\n\nRegiões atendidas",
+        "texto": "O D’Faria nasceu em 2016, mas a experiência que sustenta a casa vem de mais de 38 anos do chef Cristiano De Faria entre gastronomia, gestão, planejamento, coordenação de equipes, atendimento, logística e estrutura — em eventos pequenos e em grandes operações.\n\nNúmeros que sustentam a promessa\n\nTodos os números abaixo se referem à trajetória real do D’Faria e do chef Cristiano De Faria.\n\n38+ anos\n\nde experiência profissional do chef Cristiano De Faria\n\nTrajetória pessoal dedicada a gastronomia, serviço e operação de eventos — o D’Faria existe desde 2016.\n\n320 eventos\n\nrealizados pelo D’Faria desde 2016\n\nCasamentos, festas de família, formaturas e celebrações corporativas.\n\n8.500 convidados\n\nna maior operação já supervisionada\n\nCenter Norte, São Paulo — operação conduzida na trajetória profissional anterior ao D’Faria.\n\nRegiões atendidas",
         "imagem": null,
         "itens": []
       },
@@ -93,7 +93,7 @@ const DEFAULT_PAGES = {
       {
         "id": "sec-8",
         "titulo": "O que nossos clientes dizem",
-        "texto": "Nota 5.0 com 57 avaliações no Google. Avaliações reais de clientes, publicadas no perfil oficial do D’Faria.\n\nA confiança se prova na mesa. Veja como o D’Faria é avaliado.\n\nAvaliações reais de clientes, direto no perfil oficial no Google.\n\nCaroline Câncio de Oliveira · 2 semanas atrás\n\nLarissa Ferreira · um mês atrás\n\nEmilyn Monreal · um mês atrás\n\nElias Miguel Inácio Silvestre · 2 meses atrás\n\nMarili Aparecida · 2 meses atrás\n\nAvaliações publicadas no Perfil da Empresa no Google.\n\nPerguntas frequentes",
+        "texto": "Nota 5.0 com 61 avaliações no Google. Avaliações reais de clientes, publicadas no perfil oficial do D’Faria.\n\nA confiança se prova na mesa. Veja como o D’Faria é avaliado.\n\nAvaliações reais de clientes, direto no perfil oficial no Google.\n\nCaroline Câncio de Oliveira · 2 semanas atrás\n\nLarissa Ferreira · um mês atrás\n\nEmilyn Monreal · um mês atrás\n\nElias Miguel Inácio Silvestre · 2 meses atrás\n\nMarili Aparecida · 2 meses atrás\n\nAvaliações publicadas no Perfil da Empresa no Google.\n\nPerguntas frequentes",
         "imagem": {
           "src": "/reviews/caroline-cancio-de-oliveira.png",
           "alt": "Foto de perfil de Caroline Câncio de Oliveira no Google"
@@ -293,7 +293,7 @@ const DEFAULT_PAGES = {
     "slug": "/o-dfaria",
     "arquivo": "o-dfaria.html",
     "meta_title": "O D&#x27;Faria — história, experiência, equipe e estrutura",
-    "meta_description": "Mais de 38 anos de experiência em gastronomia e operação de eventos, cerca de 2.000 eventos e operação para mais de 8.500 pessoas.",
+    "meta_description": "Chef Cristiano De Faria, 38 anos de experiência. D’Faria Gastronomia e Eventos, desde 2016, com 320 eventos realizados em Cesário Lange e região.",
     "hero": {
       "titulo": "O D’Faria",
       "subtitulo": "Buffet para casamentos e eventos em Cesário Lange e região",
@@ -326,14 +326,14 @@ const DEFAULT_PAGES = {
       {
         "id": "sec-3",
         "titulo": "Nasceu da cozinha. Cresceu com os eventos.",
-        "texto": "O D’Faria nasceu da cozinha e cresceu com os eventos. Ao longo de mais de 38 anos, a operação foi se ampliando: mais formatos, mais convidados, mais estrutura própria e uma equipe treinada para trabalhar sob pressão de horário.\n\nHoje o D’Faria acumula cerca de 2.000 eventos realizados, entre casamentos, celebrações familiares, formaturas e eventos de empresas.\n\nExperiência e trajetória",
+        "texto": "O D’Faria nasceu da cozinha e cresceu com os eventos. Ao longo de mais de 38 anos, a operação foi se ampliando: mais formatos, mais convidados, mais estrutura própria e uma equipe treinada para trabalhar sob pressão de horário.\n\nDesde 2016, o D’Faria Gastronomia e Eventos realizou 320 eventos, entre casamentos, celebrações familiares, formaturas e eventos de empresas.\n\nExperiência e trajetória",
         "imagem": null,
         "itens": []
       },
       {
         "id": "sec-4",
         "titulo": "Gastronomia, gestão e operação no mesmo comando.",
-        "texto": "A experiência do D’Faria envolve gastronomia, gestão, operação de eventos, planejamento, coordenação de equipes, atendimento, logística e estrutura.\n\nAntes de construir o D’Faria, Cristiano D’Faria acumulou experiência em grandes operações de gastronomia e eventos, atuando como maître principal do Buffet Maria Fulô, em São Paulo. Na prática, sua atuação envolvia liderança, coordenação e supervisão operacional de grandes equipes e estruturas.\n\n38+ anos de experiência\n\n2.000 eventos realizados\n\n8.500 convidados na maior operação\n\nEquipe",
+        "texto": "A experiência do D’Faria envolve gastronomia, gestão, operação de eventos, planejamento, coordenação de equipes, atendimento, logística e estrutura.\n\nAntes de construir o D’Faria, Cristiano D’Faria acumulou experiência em grandes operações de gastronomia e eventos, atuando como maître principal do Buffet Maria Fulô, em São Paulo. Na prática, sua atuação envolvia liderança, coordenação e supervisão operacional de grandes equipes e estruturas.\n\n38+ anos de experiência\n\n320 eventos realizados pelo D’Faria desde 2016\n\n8.500 convidados na maior operação (trajetória anterior do chef)\n\nEquipe",
         "imagem": {
           "src": "/__l5e/assets-v1/f4ef0018-2e70-437f-9026-c2f8a2094d3a/estacao-saladas-arroz-rechauds-dfaria.webp",
           "alt": "Estação de saladas, arroz e acompanhamentos em réchauds de inox"
@@ -2519,7 +2519,7 @@ const DEFAULT_PAGES = {
     "secoes": [
       {
         "id": "sec-1",
-        "titulo": "Nota 5.0 com 57 avaliações no Google",
+        "titulo": "Nota 5.0 com 61 avaliações no Google",
         "texto": "Avaliações reais de clientes, publicadas no perfil oficial do D’Faria.\n\nCaroline Câncio de Oliveira · 2 semanas atrás\n\nLarissa Ferreira · um mês atrás\n\nEmilyn Monreal · um mês atrás\n\nElias Miguel Inácio Silvestre · 2 meses atrás\n\nMarili Aparecida · 2 meses atrás\n\nAvaliações publicadas no Perfil da Empresa no Google.",
         "imagem": {
           "src": "/reviews/caroline-cancio-de-oliveira.png",
